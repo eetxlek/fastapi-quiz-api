@@ -8,39 +8,38 @@ Permite crear preguntas, listar todas y eliminar, aplicando **buenas prácticas 
 
 ## 🚀 Tecnologías
 
-- **Python 3.11+**  
-- **FastAPI**  
-- **SQLAlchemy ORM**  
-- **PostgreSQL**  
-- **Pydantic**  
-- **Uvicorn**  
-- **Pytest / HTTPX** para tests  
-- **python-dotenv** para variables de entorno  
+- **Python 3.11+**
+- **FastAPI**
+- **SQLAlchemy ORM**
+- **PostgreSQL**
+- **Pydantic**
+- **Uvicorn**
+- **Pytest / HTTPX** para tests
+- **python-dotenv** para variables de entorno
 
 ---
 
 ## 🧩 Estructura del proyecto
-
+```
 app/
-├── main.py # Endpoints FastAPI
-├── models.py # SQLAlchemy models
-├── database.py # Configuración de la base de datos
-└── init.py
+├── main.py          # Endpoints FastAPI
+├── models.py        # SQLAlchemy models
+├── database.py      # Configuración de la base de datos
+└── __init__.py
 tests/
-└── test_main.py # Tests básicos con pytest
-
+└── test_main.py     # Tests básicos con pytest
+```
 
 ---
 
 ## 🔗 Endpoints
 
 ### 1️⃣ Crear pregunta (POST)
-
+```
 POST /preguntas/
-
+```
 
 **Request ejemplo:**
-
 ```json
 {
   "pregunta_text": "¿Capital de Francia?",
@@ -49,24 +48,28 @@ POST /preguntas/
     {"eleccion_text": "Londres", "es_correcto": false}
   ]
 }
+```
 
-Response ejemplo:
-
+**Response ejemplo:**
+```json
 {
   "id": 1,
   "pregunta_text": "¿Capital de Francia?"
 }
+```
 
-Manejo de errores:
+**Manejo de errores:**
+- `500 Internal Server Error` si falla la transacción (rollback automático)
 
-500 Internal Server Error si falla la transacción (rollback automático).
+---
 
-2️⃣ Listar todas las preguntas (GET)
-
+### 2️⃣ Listar todas las preguntas (GET)
+```
 GET /preguntas/
+```
 
-Response ejemplo:
-
+**Response ejemplo:**
+```json
 [
   {
     "pregunta_text": "¿Capital de Francia?",
@@ -76,29 +79,34 @@ Response ejemplo:
     ]
   }
 ]
+```
 
-Manejo de errores:
+**Manejo de errores:**
+- `404 Not Found` si no hay preguntas registradas
 
-404 Not Found si no hay preguntas registradas.
+---
 
-3️⃣ Eliminar pregunta (DELETE)
-
+### 3️⃣ Eliminar pregunta (DELETE)
+```
 DELETE /preguntas/{pregunta_id}
+```
 
-Response ejemplo:
-
+**Response ejemplo:**
+```json
 {"message": "Pregunta eliminada correctamente"}
+```
 
-Manejo de errores:
+**Manejo de errores:**
+- `404 Not Found` si la pregunta no existe
 
-404 Not Found si la pregunta no existe.
+---
 
-💾 Base de datos
+## 💾 Base de datos
 
-PostgreSQL
+**PostgreSQL**
 
-Tablas:
-
+**Tablas:**
+```python
 class Preguntas(Base):
     __tablename__ = "preguntas"
     id = Column(Integer, primary_key=True)
@@ -112,15 +120,18 @@ class Elecciones(Base):
     es_correcto = Column(Boolean)
     pregunta_id = Column(Integer, ForeignKey("preguntas.id"))
     pregunta = relationship("Preguntas", back_populates="elecciones")
+```
 
-Cada request usa una sesión independiente con Depends y rollback automático ante errores.
+Cada request usa una sesión independiente con `Depends` y rollback automático ante errores.
 
-🧪 Tests automáticos
+---
 
-Se usan pytest y HTTPX TestClient.
+## 🧪 Tests automáticos
 
-Ejemplo básico:
+Se usan **pytest** y **HTTPX TestClient**.
 
+**Ejemplo básico:**
+```python
 def test_crear_pregunta():
     data = {
         "pregunta_text": "¿Capital de España?",
@@ -129,50 +140,54 @@ def test_crear_pregunta():
     response = client.post("/preguntas/", json=data)
     assert response.status_code == 200
     assert "id" in response.json()
+```
 
-Testea endpoints POST, GET y DELETE.
+- Testea endpoints POST, GET y DELETE
+- Garantiza integridad de la API
 
-Garantiza integridad de la API.
+---
 
-⚡ Instalación
+## ⚡ Instalación
 
-Crear y activar entorno virtual:
-
+**1. Crear y activar entorno virtual:**
+```bash
 python -m venv venv
 source venv/bin/activate  # Linux / Mac
 venv\Scripts\Activate.ps1 # Windows PowerShell
+```
 
-Instalar dependencias:
-
+**2. Instalar dependencias:**
+```bash
 pip install -r requirements.txt
+```
 
-Configurar PostgreSQL y .env con la URL de conexión:
-
+**3. Configurar PostgreSQL y `.env` con la URL de conexión:**
+```env
 DATABASE_URL=postgresql://usuario:password@localhost:5432/mi_db
+```
 
-Crear tablas:
-
+**4. Crear tablas:**
+```python
 from app.database import engine
 import app.models as models
 
 models.Base.metadata.create_all(bind=engine)
+```
 
-Lanzar servidor:
-
+**5. Lanzar servidor:**
+```bash
 uvicorn app.main:app --reload
+```
 
-Swagger UI: http://127.0.0.1:8000/docs
+**Swagger UI:** http://127.0.0.1:8000/docs
 
-🔹 Buenas prácticas aplicadas
+---
 
-Inyección de dependencias con Depends
+## 🔹 Buenas prácticas aplicadas
 
-Sesiones de base de datos por request
-
-Flush y commit controlados
-
-Rollback ante errores
-
-Validación de datos con Pydantic
-
-Endpoints async con FastAPI
+- ✅ Inyección de dependencias con `Depends`
+- ✅ Sesiones de base de datos por request
+- ✅ Flush y commit controlados
+- ✅ Rollback ante errores
+- ✅ Validación de datos con Pydantic
+- ✅ Endpoints async con FastAPI
